@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AR Typing Speed Test</title>
+    <style>
+        :root {
+            --primary-color: #0d6efd;
+            --secondary-color: #6c757d;
+            --dark-color: #212529;
+            --bg-color: #343a40;
+            --light-color: #f8f9fa;
+            --success-color: #198754;
+            --warning-color: #ffc107;
+            --info-color: #0dcaf0;
+            --font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            font-family: var(--font-family);
+            background-color: var(--dark-color);
+            color: var(--light-color);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            line-height: 1.6;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 800px;
+            text-align: center;
+            background-color: var(--bg-color);
+            padding: 2rem;
+            border-radius: 12px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        header h1 {
+            font-size: 2.5rem;
+            color: var(--primary-color);
+            margin-bottom: 0.5rem;
+        }
+
+        header .subtitle {
+            font-size: 1.2rem;
+            margin-bottom: 0.5rem;
+        }
+
+        header .credits {
+            font-size: 0.9rem;
+            color: #adb5bd;
+            margin-bottom: 2rem;
+        }
+
+        .description {
+            font-size: 1rem;
+            color: #ced4da;
+            margin-bottom: 2rem;
+            border-left: 4px solid var(--primary-color);
+            padding-left: 1rem;
+            text-align: left;
+        }
+
+        .controls, .result-buttons {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+        }
+
+        #time-select {
+            font-size: 1rem;
+            padding: 0.5rem 1rem;
+            border-radius: 5px;
+            border: 1px solid var(--secondary-color);
+            background-color: #5a6268;
+            color: var(--light-color);
+            cursor: pointer;
+        }
+
+        .btn {
+            font-size: 1.1rem;
+            padding: 0.7rem 1.6rem;
+            border-radius: 5px;
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: bold;
+        }
+
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+        }
+
+        .btn-primary { background-color: var(--primary-color); color: var(--light-color); }
+        .btn-primary:hover { background-color: #0b5ed7; }
+        .btn-success { background-color: var(--success-color); color: var(--light-color); }
+        .btn-success:hover { background-color: #157347; }
+        .btn-info { background-color: var(--info-color); color: var(--dark-color); }
+        .btn-info:hover { background-color: #31d2f2; }
+        
+        #typing-input {
+            width: 100%;
+            height: 200px;
+            font-size: 1.2rem;
+            padding: 1rem;
+            margin-top: 1.5rem;
+            border: 2px solid var(--secondary-color);
+            border-radius: 5px;
+            background-color: var(--light-color);
+            color: var(--dark-color);
+            resize: none;
+            box-sizing: border-box;
+        }
+
+        #typing-input:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 8px var(--primary-color);
+        }
+        
+        #typing-input:disabled {
+            background-color: #e9ecef;
+        }
+
+        .stats-container {
+            margin-top: 2rem;
+            padding: 1.5rem;
+            background: #212529;
+            border-radius: 8px;
+            text-align: left;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .stat-item h3 {
+            margin: 0 0 0.5rem 0;
+            font-size: 1rem;
+            color: #adb5bd;
+            text-transform: uppercase;
+        }
+
+        .stat-item p { margin: 0; font-size: 2.5rem; font-weight: bold; }
+        
+        .typed-text-result-container { margin-top: 1.5rem; }
+        .typed-text-result-container h3 {
+            color: #adb5bd;
+            text-transform: uppercase;
+            font-size: 1rem;
+            margin-bottom: 0.5rem;
+        }
+        
+        #typed-text-result {
+            background-color: var(--bg-color);
+            padding: 1rem;
+            border-radius: 5px;
+            border: 1px solid var(--secondary-color);
+            height: 100px;
+            overflow-y: auto;
+            color: var(--light-color);
+            white-space: pre-wrap;
+            word-wrap: break-word;
+        }
+
+        #wpm { color: var(--success-color); }
+        #words { color: var(--primary-color); }
+        #chars { color: var(--warning-color); }
+
+        #timer {
+            font-size: 3rem;
+            font-weight: bold;
+            color: var(--warning-color);
+            margin-bottom: 1.5rem;
+        }
+
+        .hidden { display: none; }
+    </style>
+</head>
+<body>
+
+    <main class="container">
+        <header>
+            <h1>AR Typing Speed Test</h1>
+            <p class="subtitle">Test Your Typing Accuracy, Speed & Focus</p>
+            <p class="credits">Developed by S M Ripon & Shubhra Jamil • Powered by Accessible Resource</p>
+        </header>
+
+        <section class="description">
+            <p>Select a duration and press "Start Test." The timer will begin immediately, and a text box will appear. You will receive a voice alert at the halfway point. Your detailed results will be shown automatically when time expires.</p>
+        </section>
+
+        <div class="controls">
+            <label for="time-select" class="sr-only">Select Test Duration</label>
+            <select id="time-select" aria-label="Select Test Duration in minutes">
+                <option value="1">1 Minute</option>
+                <option value="2">2 Minutes</option>
+                <option value="5">5 Minutes</option>
+                <option value="10">10 Minutes</option>
+                <option value="15">15 Minutes</option>
+                <option value="20">20 Minutes</option>
+                <option value="25">25 Minutes</option>
+                <option value="30">30 Minutes</option>
+                <option value="35">35 Minutes</option>
+                <option value="45">45 Minutes</option>
+                <option value="55">55 Minutes</option>
+                <option value="60">60 Minutes</option>
+            </select>
+            <button id="start-btn" class="btn btn-primary" aria-label="Start the typing test">Start Test</button>
+        </div>
+
+        <div id="timer">00:00</div>
+        
+        <textarea id="typing-input" class="hidden" onpaste="return false;" spellcheck="false" aria-label="Typing input area" placeholder="Start typing here..."></textarea>
+        
+        <div id="results" class="stats-container hidden">
+            <div class="stats-grid">
+                <div class="stat-item"><h3>WPM</h3><p id="wpm">0</p></div>
+                <div class="stat-item"><h3>Words Typed</h3><p id="words">0</p></div>
+                <div class="stat-item"><h3>Characters</h3><p id="chars">0</p></div>
+            </div>
+            <div class="typed-text-result-container">
+                <h3>Text You Typed</h3>
+                <div id="typed-text-result"></div>
+            </div>
+        </div>
+        
+        <div class="result-buttons">
+            <button id="replay-btn" class="btn btn-info hidden" aria-label="Replay voice feedback">Replay Feedback</button>
+            <button id="restart-btn" class="btn btn-success hidden" aria-label="Start a new test">Start Again</button>
+        </div>
+    </main>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // --- DOM Element Selection ---
+            const timeSelect = document.getElementById('time-select');
+            const startBtn = document.getElementById('start-btn');
+            const restartBtn = document.getElementById('restart-btn');
+            const replayBtn = document.getElementById('replay-btn');
+            const typingInput = document.getElementById('typing-input');
+            const timerElem = document.getElementById('timer');
+            const resultsElem = document.getElementById('results');
+            const wpmElem = document.getElementById('wpm');
+            const wordsElem = document.getElementById('words');
+            const charsElem = document.getElementById('chars');
+            const typedTextResultElem = document.getElementById('typed-text-result');
+
+            // --- State Management ---
+            let timerInterval;
+            let timeRemaining;
+            let lastResultSpeech = ''; // Stores the last generated speech message for replay
+
+            // --- Core Functions ---
+
+            /**
+             * Resets the UI to its initial state for a new test.
+             */
+            const initializeTest = () => {
+                resultsElem.classList.add('hidden');
+                restartBtn.classList.add('hidden');
+                replayBtn.classList.add('hidden');
+                typingInput.classList.add('hidden');
+                startBtn.classList.remove('hidden');
+                
+                timeSelect.disabled = false;
+                typingInput.value = '';
+                typingInput.disabled = true;
+
+                lastResultSpeech = '';
+                if (timerInterval) clearInterval(timerInterval);
+                
+                const initialTime = parseInt(timeSelect.value, 10) * 60;
+                updateTimerDisplay(initialTime);
+            };
+
+            /**
+             * Updates the timer display on the screen.
+             * @param {number} seconds - The total seconds to display.
+             */
+            const updateTimerDisplay = (seconds) => {
+                const minutes = Math.floor(seconds / 60);
+                const remainingSeconds = seconds % 60;
+                timerElem.textContent = `${String(minutes).padStart(2, '0')}:${String(remainingSeconds).padStart(2, '0')}`;
+            };
+            
+            /**
+             * A centralized utility to handle speech synthesis.
+             * @param {string} message - The text to be spoken.
+             */
+            const speakMessage = (message) => {
+                if ('speechSynthesis' in window) {
+                    window.speechSynthesis.cancel(); // Stop any currently playing speech
+                    const utterance = new SpeechSynthesisUtterance(message);
+                    utterance.lang = 'en-US';
+                    utterance.rate = 0.9;
+                    window.speechSynthesis.speak(utterance);
+                } else {
+                    console.log("Web Speech API is not supported in this browser.");
+                }
+            };
+
+            /**
+             * Starts the typing test.
+             */
+            const startTest = () => {
+                const totalDuration = parseInt(timeSelect.value, 10) * 60;
+                timeRemaining = totalDuration;
+                const halfwayPoint = Math.floor(totalDuration / 2);
+                let halfwayAlertGiven = false;
+
+                updateTimerDisplay(timeRemaining);
+                
+                startBtn.classList.add('hidden');
+                timeSelect.disabled = true;
+
+                typingInput.disabled = false;
+                typingInput.classList.remove('hidden');
+                typingInput.focus();
+                
+                timerInterval = setInterval(() => {
+                    timeRemaining--;
+                    updateTimerDisplay(timeRemaining);
+
+                    // Mid-point voice alert logic
+                    if (timeRemaining === halfwayPoint && !halfwayAlertGiven) {
+                        speakMessage("Halfway point.");
+                        halfwayAlertGiven = true;
+                    }
+
+                    if (timeRemaining <= 0) {
+                        endTest();
+                    }
+                }, 1000);
+            };
+
+            /**
+             * Ends the test, calculates results, and shows the result screen.
+             */
+            const endTest = () => {
+                clearInterval(timerInterval);
+                typingInput.disabled = true;
+                typingInput.classList.add('hidden');
+
+                calculateAndShowResults();
+                
+                resultsElem.classList.remove('hidden');
+                restartBtn.classList.remove('hidden');
+                replayBtn.classList.remove('hidden');
+
+                provideDetailedVoiceFeedback();
+            };
+
+            /**
+             * Calculates all metrics and updates the results display.
+             */
+            const calculateAndShowResults = () => {
+                const typedText = typingInput.value;
+                const durationInMinutes = parseInt(timeSelect.value, 10);
+                
+                const totalCharacters = typedText.length;
+                const wordsArray = typedText.trim().split(/\s+/).filter(word => word.length > 0);
+                const totalWords = wordsArray.length;
+                const wpm = durationInMinutes > 0 ? Math.round((totalCharacters / 5) / durationInMinutes) : 0;
+
+                wpmElem.textContent = wpm;
+                wordsElem.textContent = totalWords;
+                charsElem.textContent = totalCharacters;
+                typedTextResultElem.textContent = typedText || "You didn't type anything.";
+            };
+
+            /**
+             * Creates and speaks a detailed summary of the user's performance.
+             */
+            const provideDetailedVoiceFeedback = () => {
+                const wpm = parseInt(wpmElem.textContent, 10);
+                const words = parseInt(wordsElem.textContent, 10);
+                const chars = parseInt(charsElem.textContent, 10);
+
+                let performanceReview;
+                if (wpm < 25) {
+                    performanceReview = "Your typing speed is quite slow. Focus on accuracy first, then speed. Try to improve.";
+                } else if (wpm <= 50) {
+                    performanceReview = "Your typing speed is moderate. This is a solid foundation. Keep practicing regularly to increase your speed.";
+                } else {
+                    performanceReview = "Congratulations! Your typing speed is very fast. You are an efficient typist. Keep up the great work!";
+                }
+                
+                // Store the complete message for replay
+                lastResultSpeech = `Test complete. You typed ${words} words and ${chars} characters. Your final speed is ${wpm} words per minute. ${performanceReview}`;
+
+                speakMessage(lastResultSpeech);
+            };
+
+            /**
+             * Replays the last result feedback message.
+             */
+            const replayFeedback = () => {
+                if (lastResultSpeech) {
+                    speakMessage(lastResultSpeech);
+                }
+            };
+
+            // --- Event Listeners ---
+            startBtn.addEventListener('click', startTest);
+            restartBtn.addEventListener('click', initializeTest);
+            replayBtn.addEventListener('click', replayFeedback);
+
+            // --- Initial Setup ---
+            initializeTest();
+        });
+    </script>
+</body>
+</html>
